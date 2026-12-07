@@ -1,0 +1,15 @@
+---
+
+- name: Execute command and save output
+  hosts: all
+  tasks:
+    - name: Run a shell command
+      ansible.builtin.shell: "df -h"
+      register: disk_usage
+
+    - name: Save registered output to a local file
+      ansible.builtin.copy:
+        content: "{{ disk_usage.stdout }}"
+        dest: "/tmp/disk_report_{{ inventory_hostname }}.txt"
+      delegate_to: localhost
+

@@ -1,0 +1,28 @@
+---
+- name: ICMP for remote hosts
+  hosts: allservers
+  gather_facts: false
+  vars:
+    targets:
+      - name: webserver
+        ip: 52.90.197.101
+      - name: databaseserver
+        ip: 54.92.167.202
+
+  tasks:
+
+    - name: Ping each host with 4 icmp packets
+      ansible.builtin.command: "ping -c 3 {{ item.ip }}"
+      loop: "{{ targets }}"
+      loop_control:
+        label: "{{ item.name }} ({{ item.ip }})"
+      register: ping_results
+      changed_when: false
+      ignore_errors: true
+
+    - name: Show icmp information
+      ansible.builtin.debug:
+        msg: "{{ item.item.name }} ({{ item.item.ip }}): {{ 'REACHABLE' if item.rc == 0 else 'UNREACHABLE' }}"
+      loop: "{{ ping_results.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"

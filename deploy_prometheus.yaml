@@ -1,0 +1,22 @@
+---
+- name: Install Node exporter on all worker nodes in the cluster
+  hosts: targets
+  become: yes
+  gather_facts: true
+  roles:
+    - prometheus.prometheus.node_exporter
+
+- name: Install and configure prometheus server for master node
+  hosts: monitoring
+  become: yes
+  gather_facts: true
+  vars:
+    prometheus_scrape_configs:
+      - job_name: "prometheus_server"
+        static_configs:
+          - targets: ["localhost:9090"]
+      - job_name: "worker_nodes"
+        static_configs:
+          - targets: ["a.z.y.x:9100", "a.z.y.x:9100"]
+  roles:
+    - prometheus.prometheus.prometheus  
